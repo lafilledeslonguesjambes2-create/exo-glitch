@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EXO // GLITCH — NEURO // DRIVE</title>
+<style>
+  :root {
+    --bg: #05070c;
+    --panel: rgba(10, 15, 26, 0.90);
+    --border: #1e2d4a;
+    --cyan: #00f0ff;
+    --green: #00ff88;
+    --amber: #ffaa00;
+    --red: #ff2a55;
+    --violet: #b042ff;
+    --text: #e2e8f0;
+    --muted: #7a8ba8;
+    --accent: #00f0ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 1px, transparent 1px, transparent 3px);
+    pointer-events: none;
+    z-index: 999;
+  }
+  body.state-vigilance { --accent: var(--amber); }
+  body.state-alert { --accent: var(--red); animation: pulseBg 1.6s infinite alternate; }
+  @keyframes pulseBg {
+    from { box-shadow: inset 0 0 30px rgba(255, 42, 85, 0.15); }
+    to { box-shadow: inset 0 0 70px rgba(255, 42, 85, 0.45); }
+  }
+  header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--accent);
+    background: rgba(5, 8, 16, 0.95);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .logo { font-size: 1.15rem; font-weight: bold; letter-spacing: 2px; color: var(--accent); text-shadow: 0 0 8px var(--accent); }
+  .sub { font-size: 0.7rem; color: var(--muted); }
+  .btn {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: 0.2s;
+  }
+  .btn:hover, .btn.active { background: var(--accent); color: #05070c; }
+  .btn-sm { padding: 5px 8px; font-size: 0.7rem; }
+  nav {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    background: #070b14;
+  }
+  nav button {
+    flex: 1;
+    min-width: 115px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    padding: 11px 8px;
+    font-size: 0.74rem;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(0, 240, 255, 0.05); }
+  main { max-width: 960px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+  .section { display: none; gap: 14px; }
+  .section.active { display: grid; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 14px;
+    position: relative;
+  }
+  .card h2 { font-size: 0.85rem; color: var(--accent); letter-spacing: 1.5px; margin-bottom: 10px; text-transform: uppercase; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+  .metric { background: rgba(0,0,0,0.45); border: 1px solid var(--border); padding: 10px; }
+  .metric .lbl { font-size: 0.68rem; color: var(--muted); }
+  .metric .val { font-size: 1.25rem; font-weight: bold; color: var(--accent); margin-top: 3px; }
+  canvas { width: 100%; height: 110px; background: #030509; border: 1px solid var(--border); display: block; }
+  .badge {
+    display: inline-block;
+    padding: 4px 8px;
+    font-size: 0.72rem;
+    font-weight: bold;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  label { display: block; font-size: 0.72rem; color: var(--muted); margin: 8px 0 4px; }
+  input, select, textarea {
+    width: 100%;
+    background: #04070e;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px;
+    font-size: 0.8rem;
+  }
+  input[type="range"] { padding: 0; accent-color: var(--accent); }
+  .cycle-bar { display: grid; grid-template-columns: repeat(21, 1fr); gap: 2px; margin: 10px 0; }
+  .day-cell {
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    border: 1px solid var(--border);
+    background: #060a12;
+  }
+  .day-cell.p1 { border-bottom: 3px solid var(--cyan); }
+  .day-cell.p2 { border-bottom: 3px solid var(--green); }
+  .day-cell.p3 { border-bottom: 3px solid var(--violet); }
+  .day-cell.p4 { border-bottom: 3px solid var(--amber); }
+  .day-cell.current { background: var(--accent); color: #000; font-weight: bold; box-shadow: 0 0 8px var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.72rem; margin-top: 8px; }
+  th, td { border: 1px solid var(--border); padding: 6px; text-align: left; }
+  th { color: var(--accent); background: rgba(0, 240, 255, 0.06); }
+  .insight { padding: 10px; border: 1px dashed var(--accent); background: rgba(0, 240, 255, 0.04); font-size: 0.78rem; line-height: 1.45; margin-bottom: 8px; }
+  .alert-banner {
+    display: none;
+    background: var(--red);
+    color: #fff;
+    padding: 12px;
+    font-weight: bold;
+    text-align: center;
+    letter-spacing: 1.5px;
+    animation: blink 0.8s infinite alternate;
+  }
+  @keyframes blink { from { opacity: 1; } to { opacity: 0.45; } }
+</style>
+</head>
+<body>
+
+<div id="cardiacBanner" class="alert-banner">ALERT! CARDIAC ARREST / PERTE DE SIGNAL CRITIQUE — VERIFIER CONTACT OU APPELER LE 112</div>
+
+<header>
+  <div>
+    <div class="logo">EXO // GLITCH</div>
+    <div class="sub">NEURO // DRIVE • PROFIL: 55KG / 1M70 • CYCLE T-21J (0.5ML) + E2 + MIRTAZAPINE 15MG</div>
+  </div>
+  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+    <button class="btn btn-sm" id="btnBle" onclick="connectBLE()">Connecter Galet (BLE)</button>
+    <button class="btn btn-sm" id="btnSim" onclick="toggleSim()">Mode Simulation</button>
+    <button class="btn btn-sm" onclick="exportCSV()">Export CSV</button>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('live', this)">01 // NEURO LIVE</button>
+  <button onclick="showTab('cycle', this)">02 // CYCLE T-21J</button>
+  <button onclick="showTab('insights', this)">03 // IA DEDUCTIONS</button>
+  <button onclick="showTab('labs', this)">04 // BILANS LABO (<span id="labCount">7</span>)</button>
+  <button onclick="showTab('checkin', this)">05 // JOURNAL & HUMEUR</button>
+</nav>
+
+<main>
+  <section id="tab-live" class="section active">
+    <div class="card">
+      <h2>Statut Nerveux & Interprétation en Direct</h2>
+      <div id="moodBadge" class="badge">STATUS: STANDBY // EN ATTENTE CAPTEURS</div>
+      <div id="liveInterpretation" class="insight">
+        Active le <strong>Mode Simulation</strong> ou connecte ton galet <strong>EXO_GLITCH</strong> en Bluetooth (via Bluefy sur iPhone ou Chrome sur Mac) pour visualiser tes ondes cérébrales, ton pouls et ta VFC.
+      </div>
+      <canvas id="eegCanvas" width="600" height="110"></canvas>
+      <div class="grid-3" style="margin-top:10px;">
+        <div class="metric"><div class="lbl">ONDES BETA (TENSION)</div><div class="val" id="valBeta">25%</div></div>
+        <div class="metric"><div class="lbl">ONDES ALPHA (CALME)</div><div class="val" id="valAlpha">45%</div></div>
+        <div class="metric"><div class="lbl">ONDES THETA (REPLI/NUIT)</div><div class="val" id="valTheta">30%</div></div>
+        <div class="metric"><div class="lbl">POULS CARDIAQUE</div><div class="val" id="valBpm">68 BPM</div></div>
+        <div class="metric"><div class="lbl">VARIABILITE VFC</div><div class="val" id="valHrv">58 ms</div></div>
+        <div class="metric"><div class="lbl">TEMP. CUTANEE</div><div class="val" id="valTemp">36.4 °C</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-cycle" class="section">
+    <div class="card">
+      <h2>Double Roue Hormonale : Injection Testostérone (21 Jours) calquée sur Cycle 28J</h2>
+      <div class="grid-2">
+        <div>
+          <label>Date dernière injection T (0,5 ml / 3 sem.) & RDV Médecin :</label>
+          <input type="date" id="lastInjDate" onchange="updateCycle()">
+        </div>
+        <div>
+          <label>Protocole actif :</label>
+          <input type="text" id="protocolNote" value="T 0.5ml / 21j + Œstrogènes (depuis 10/11) + Mirtazapine 15mg soir" onchange="saveState()">
+        </div>
+      </div>
+      <div id="cycleSummary" class="insight" style="margin-top:10px;"></div>
+      <div class="cycle-bar" id="cycleBar"></div>
+      <div style="font-size:0.68rem; color:var(--muted); display:flex; gap:12px; flex-wrap:wrap;">
+        <span style="color:var(--cyan);">■ J1-J3 : Montée T (équiv. Folliculaire début)</span>
+        <span style="color:var(--green);">■ J4-J9 : Pic T (équiv. Ovulation / Énergie)</span>
+        <span style="color:var(--violet);">■ J10-J15 : Plateau T + E2 (équiv. Lutéale début)</span>
+        <span style="color:var(--amber);">■ J16-J21 : Creux T / Fenêtre sensibilité (équiv. Lutéale tardive)</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-insights" class="section">
+    <div class="card">
+      <h2>Moteur de Déductions Croisées (Bilans + Cycle T-21J + Capteurs)</h2>
+      <div id="autoDeductions"></div>
+    </div>
+  </section>
+
+  <section id="tab-labs" class="section">
+    <div class="card">
+      <h2>Ajouter un Bilan Sanguin ou Microbiologique</h2>
+      <div class="grid-3">
+        <div><label>Date prélèvement</label><input type="date" id="labDate"></div>
+        <div><label>Jour cycle T (J1-J21)</label><input type="number" id="labDay" min="1" max="28" placeholder="ex: 18"></div>
+        <div><label>Testostérone (µg/L)</label><input type="text" id="labTesto" placeholder="ex: 2.46"></div>
+        <div><label>Œstradiol E2 (ng/L)</label><input type="text" id="labE2" placeholder="ex: 40"></div>
+        <div><label>Progestérone (µg/L)</label><input type="text" id="labProg" placeholder="ex: 0.2"></div>
+        <div><label>Ferritine (µg/L)</label><input type="text" id="labFerr" placeholder="ex: 16"></div>
+        <div><label>Hémoglobine (g/dL)</label><input type="text" id="labHb" placeholder="ex: 11.9"></div>
+        <div><label>TSH (mU/L) / Prolactine</label><input type="text" id="labTsh" placeholder="ex: 1.75 / 17.4"></div>
+        <div><label>Zinc / Vit D / Magnésium</label><input type="text" id="labZinc" placeholder="ex: Zn / B12"></div>
+      </div>
+      <label>Notes / Microbiologie / Commentaires médecin :</label>
+      <input type="text" id="labNotes" placeholder="ex: FSH 6.8, LH 5.6, CRP 1.1...">
+      <button class="btn" style="margin-top:10px;" onclick="addLab()">Enregistrer le Bilan</button>
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+      <h2>Historique Médical Pré-Encodé & Suivi (Clique sur Export CSV pour ta médecin)</h2>
+      <table id="labsTable">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Testo (µg/L)</th>
+            <th>E2 (ng/L)</th>
+            <th>Prog (µg/L)</th>
+            <th>Ferritine / Hb</th>
+            <th>TSH / PRL</th>
+            <th>Détails & Microbiologie</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-checkin" class="section">
+    <div class="card">
+      <h2>Journal Quotidien & Calibration Émotionnelle (Colère / Tristesse / Sommeil)</h2>
+      <div class="grid-2">
+        <div><label>Irritabilité / Colère (0-10) : <span id="vAnger">2</span></label><input type="range" id="inAnger" min="0" max="10" value="2" oninput="vAnger.textContent=this.value"></div>
+        <div><label>Tristesse / Abattement (0-10) : <span id="vSad">2</span></label><input type="range" id="inSad" min="0" max="10" value="2" oninput="vSad.textContent=this.value"></div>
+        <div><label>Anxiété / Surcharge (0-10) : <span id="vAnx">3</span></label><input type="range" id="inAnx" min="0" max="10" value="3" oninput="vAnx.textContent=this.value"></div>
+        <div><label>Qualité Sommeil (Mirtazapine 15mg) (0-10) : <span id="vSleep">7</span></label><input type="range" id="inSleep" min="0" max="10" value="7" oninput="vSleep.textContent=this.value"></div>
+      </div>
+      <label>Note libre (contexte, ressentis, variation dose) :</label>
+      <textarea id="inNote" rows="2" placeholder="Ex: Fin de semaine 3 avant injection T, un peu plus irritable..."></textarea>
+      <button class="btn" style="margin-top:10px;" onclick="saveCheckin()">Enregistrer & Mettre à jour l'IA</button>
+      <div id="checkinHistory" style="margin-top:12px;"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const defaultLabs = [
+  { date: "2026-11-17", day: "-", testo: "0,73", e2: "39", prog: "0,2", ferrHb: "Hb 11,9 g/dL", tshPrl: "TSH 1,75 / PRL 17,4", notes: "FSH 6,8 UI/L | LH 5,6 UI/L | CRP 1,1 mg/L | Sous T 0.5ml + E2 (10/11)" },
+  { date: "2025-12-10", day: "-", testo: "7,61", e2: "40", prog: "-", ferrHb: "Ferr 16 / Hb 14,5", tshPrl: "TSH 1,47", notes: "Pic Testostérone (7,61 µg/L) | Ferritine basse (16) | Vit B12 224 ng/L | Folates 6,0" },
+  { date: "2025-09-20", day: "-", testo: "2,46", e2: "42", prog: "-", ferrHb: "Hb 12,8 g/dL", tshPrl: "PRL 12,0 µg/L", notes: "CRP 0,8 mg/L | Fonction hépatique/rénale normale" },
+  { date: "2025-01-26", day: "-", testo: "2,29", e2: "44", prog: "0,8", ferrHb: "Hb 13,0 g/dL", tshPrl: "-", notes: "CRP 0,4 mg/L | Bilan endocrinien sous T" },
+  { date: "2024-10-27", day: "-", testo: "0,42", e2: "199", prog: "0,5", ferrHb: "Ferr 12 / Hb 12,9", tshPrl: "TSH 1,26 / PRL 13,5", notes: "Pic E2 (199 ng/L) + LH 14,2 | Ferritine limite basse (12 µg/L) | B12 376" },
+  { date: "2023-07-20", day: "-", testo: "-", e2: "-", prog: "-", ferrHb: "-", tshPrl: "-", notes: "MICROBIOLOGIE (Frottis) : Flore Gardnerella & Prevotella +++, rares clue cells (vaginose bactérienne), pas de levures" },
+  { date: "2023-05-23", day: "-", testo: "-", e2: "-", prog: "-", ferrHb: "-", tshPrl: "-", notes: "ANAPATH / CYTOLOGIE (DDR 15/04/23) : Frottis NILM négatif lésion, clue cells suggestives Gardnerella" }
+];
+
+let state = JSON.parse(localStorage.getItem("exo_glitch_v6") || "null") || {
+  lastInjDate: "2026-11-23",
+  protocolNote: "T 0.5ml / 21j + Œstrogènes (depuis 10/11) + Mirtazapine 15mg soir",
+  labs: defaultLabs,
+  checkins: []
+};
+
+let eegHistory = Array(60).fill(32);
+let simTimer = null;
+let liveMetrics = { beta: 25, alpha: 45, theta: 30, bpm: 68, hrv: 58, temp: 36.4, alert: 0 };
+
+function saveState() {
+  state.lastInjDate = document.getElementById("lastInjDate").value || state.lastInjDate;
+  state.protocolNote = document.getElementById("protocolNote").value || state.protocolNote;
+  localStorage.setItem("exo_glitch_v6", JSON.stringify(state));
+  renderAll();
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + id).classList.add("active");
+  btn.classList.add("active");
+}
+
+function getCycleDay() {
+  const start = new Date(state.lastInjDate);
+  const now = new Date();
+  const diff = Math.floor((now - start) / 86400000);
+  const day21 = (((diff % 21) + 21) % 21) + 1;
+  const day28 = Math.round((day21 / 21) * 28);
+  let phase = "";
+  if (day21 <= 3) phase = "PHASE 1 (J1-J3) : Montée post-injection T (équiv. Folliculaire début)";
+  else if (day21 <= 9) phase = "PHASE 2 (J4-J9) : Pic plasmatique Testostérone (équiv. Ovulation / Énergie haute)";
+  else if (day21 <= 15) phase = "PHASE 3 (J10-J15) : Plateau hormonal T + E2 (équiv. Lutéale précoce)";
+  else phase = "PHASE 4 (J16-J21) : Décroissance / Creux T avant prochain RDV médecin (équiv. Lutéale tardive / Fenêtre TDPM)";
+  return { day21, day28, phase, daysLeft: 21 - day21 };
+}
+
+function updateCycle() {
+  saveState();
+}
+
+function renderCycle() {
+  document.getElementById("lastInjDate").value = state.lastInjDate;
+  document.getElementById("protocolNote").value = state.protocolNote;
+  const c = getCycleDay();
+  document.getElementById("cycleSummary").innerHTML =
+    `<strong>JOUR ACTUEL DU CYCLE T : J${c.day21} / 21</strong> (Équivalent cycle 28j : <strong>J${c.day28}</strong>) — Prochaine injection / RDV médecin dans <strong>${c.daysLeft} jour(s)</strong>.<br>${c.phase}`;
+  const bar = document.getElementById("cycleBar");
+  bar.innerHTML = "";
+  for (let d = 1; d <= 21; d++) {
+    const pClass = d <= 3 ? "p1" : (d <= 9 ? "p2" : (d <= 15 ? "p3" : "p4"));
+    const curClass = d === c.day21 ? "current" : "";
+    bar.innerHTML += `<div class="day-cell ${pClass} ${curClass}">J${d}</div>`;
+  }
+}
+
+function renderLabs() {
+  document.getElementById("labCount").textContent = state.labs.length;
+  const tbody = document.querySelector("#labsTable tbody");
+  tbody.innerHTML = state.labs.map(l => `
+    <tr>
+      <td><strong>${l.date}</strong>${l.day !== "-" ? " (J" + l.day + ")" : ""}</td>
+      <td>${l.testo}</td>
+      <td>${l.e2}</td>
+      <td>${l.prog}</td>
+      <td>${l.ferrHb}</td>
+      <td>${l.tshPrl}</td>
+      <td>${l.notes}</td>
+    </tr>
+  `).join("");
+}
+
+function addLab() {
+  const date = document.getElementById("labDate").value;
+  if (!date) return alert("Indique la date du prélèvement.");
+  state.labs.unshift({
+    date,
+    day: document.getElementById("labDay").value || getCycleDay().day21,
+    testo: document.getElementById("labTesto").value || "-",
+    e2: document.getElementById("labE2").value || "-",
+    prog: document.getElementById("labProg").value || "-",
+    ferrHb: (document.getElementById("labFerr").value ? "Ferr " + document.getElementById("labFerr").value : "") +
+            (document.getElementById("labHb").value ? " / Hb " + document.getElementById("labHb").value : "") || "-",
+    tshPrl: document.getElementById("labTsh").value || "-",
+    notes: (document.getElementById("labZinc").value ? "[" + document.getElementById("labZinc").value + "] " : "") +
+           (document.getElementById("labNotes").value || "-")
+  });
+  saveState();
+}
+
+function saveCheckin() {
+  const c = getCycleDay();
+  state.checkins.unshift({
+    date: new Date().toISOString().slice(0, 10),
+    day21: c.day21,
+    anger: Number(document.getElementById("inAnger").value),
+    sad: Number(document.getElementById("inSad").value),
+    anx: Number(document.getElementById("inAnx").value),
+    sleep: Number(document.getElementById("inSleep").value),
+    beta: liveMetrics.beta,
+    hrv: liveMetrics.hrv,
+    note: document.getElementById("inNote").value
+  });
+  document.getElementById("inNote").value = "";
+  saveState();
+}
+
+function renderDeductions() {
+  const c = getCycleDay();
+  let html = `
+    <div class="insight">
+      <strong>1. Cinétique Hormonale (Cycle T 21 jours + Œstradiol depuis le 10/11) :</strong><br>
+      Tes bilans montrent une amplitude importante entre le pic post-injection (<strong>7,61 µg/L</strong> le 10/12/25) et la fin de cycle (<strong>0,42 à 0,73 µg/L</strong>). Tu es actuellement à <strong>J${c.day21}/21</strong> : ${c.day21 >= 16 ? "période de décroissance hormonale où la baisse de testostérone peut accentuer la fatigue nerveuse ou l'irritabilité (à discuter avec ta médecin pour ton ajustement de dose)." : "phase de couverture hormonale active."}
+    </div>
+    <div class="insight">
+      <strong>2. Terrain Fer / Hémoglobine & Fatigue Nerveuse (Profil 55 kg / 1m70) :</strong><br>
+      Tes analyses révèlent une <strong>ferritine basse (12 à 16 µg/L)</strong> et une <strong>hémoglobine à 11,9 g/dL</strong> (17/11/26). Un stock de fer bas diminue la synthèse de dopamine/sérotonine et amplifie la vulnérabilité émotionnelle et la hausse du pouls en fin de cycle.
+    </div>
+    <div class="insight">
+      <strong>3. Calibration Nocturne Mirtazapine 15 mg :</strong><br>
+      Prise le soir, la mirtazapine augmente physiologiquement les ondes lentes <strong>Thêta/Alpha</strong> et la sédation nocturne : le galet filtre cet effet le soir pour éviter les fausses alertes « tristesse/abattement » et suivra ton évolution si tu diminues le traitement avec ta médecin.
+    </div>
+  `;
+  if (state.checkins.length > 0) {
+    const late = state.checkins.filter(x => x.day21 >= 15);
+    const early = state.checkins.filter(x => x.day21 < 15);
+    const avgLateAnger = late.length ? (late.reduce((a,b)=>a+b.anger,0)/late.length).toFixed(1) : "N/A";
+    const avgEarlyAnger = early.length ? (early.reduce((a,b)=>a+b.anger,0)/early.length).toFixed(1) : "N/A";
+    html += `<div class="insight"><strong>4. Apprentissage Personnel (${state.checkins.length} entrées enregistrées) :</strong><br>
+      Score moyen d'irritabilité/colère en <strong>Semaines 1-2 (J1-J14) : ${avgEarlyAnger}/10</strong> vs <strong>Semaine 3 creux T (J15-J21) : ${avgLateAnger}/10</strong>.</div>`;
+  }
+  document.getElementById("autoDeductions").innerHTML = html;
+
+  document.getElementById("checkinHistory").innerHTML = state.checkins.slice(0, 8).map(x => `
+    <div class="metric" style="margin-bottom:6px; font-size:0.74rem;">
+      <strong>${x.date} (J${x.day21}/21)</strong> — Colère: ${x.anger}/10 | Tristesse: ${x.sad}/10 | Anxiété: ${x.anx}/10 | Sommeil: ${x.sleep}/10 ${x.note ? "<br><em>" + x.note + "</em>" : ""}
+    </div>
+  `).join("");
+}
+
+function updateLiveUI(wave, beta, alpha, theta, bpm, hrv, temp, alertLvl) {
+  liveMetrics = { beta, alpha, theta, bpm, hrv, temp, alert: alertLvl };
+  eegHistory.push(wave);
+  if (eegHistory.length > 60) eegHistory.shift();
+
+  document.getElementById("valBeta").textContent = Math.round(beta) + "%";
+  document.getElementById("valAlpha").textContent = Math.round(alpha) + "%";
+  document.getElementById("valTheta").textContent = Math.round(theta) + "%";
+  document.getElementById("valBpm").textContent = bpm + " BPM";
+  document.getElementById("valHrv").textContent = hrv + " ms";
+  document.getElementById("valTemp").textContent = Number(temp).toFixed(1) + " °C";
+
+  document.body.classList.remove("state-vigilance", "state-alert");
+  const banner = document.getElementById("cardiacBanner");
+  const badge = document.getElementById("moodBadge");
+  const interp = document.getElementById("liveInterpretation");
+
+  if (bpm === 0 || alertLvl === 9) {
+    banner.style.display = "block";
+    document.body.classList.add("state-alert");
+    badge.textContent = "ALERT! CARDIAC ARREST / PERTE POULS";
+    interp.innerHTML = "<strong>ALERTE CRITIQUE :</strong> Absence de signal cardiaque détectée. Vérifie immédiatement ton état physique et le contact du capteur.";
+  } else {
+    banner.style.display = "none";
+    if (beta > 56 && bpm > 88) {
+      document.body.classList.add("state-alert");
+      badge.textContent = "STATE: OVERLOAD // MOOD: ANGER / HYPER-ACTIVATION";
+      interp.innerHTML = "<strong>Interprétation :</strong> Pic brutal d'ondes Bêta + accélération cardiaque (hyper-activation / colère ou surcharge nerveuse). Les filaments passent en mode rapide.";
+    } else if (theta > 42 && hrv < 45 && beta < 32) {
+      document.body.classList.add("state-vigilance");
+      badge.textContent = "STATE: LOW ENERGY // MOOD: SADNESS / RUMINATION";
+      interp.innerHTML = "<strong>Interprétation :</strong> Ondes lentes Thêta dominantes associées à une VFC basse (abattement / tristesse ou fatigue de fin de cycle T). Respiration lente activée.";
+    } else if (alertLvl >= 1 || beta > 42) {
+      document.body.classList.add("state-vigilance");
+      badge.textContent = "STATE: VIGILANCE // MOOD: TENSE";
+      interp.innerHTML = "<strong>Interprétation :</strong> Montée progressive de la tension nerveuse (Bêta > 42%). Micro-pause recommandée avant bascule en surcharge.";
+    } else {
+      badge.textContent = "STATE: CALM // MOOD: POSITIVE (EEG RELAXED)";
+      interp.innerHTML = "<strong>Interprétation :</strong> Équilibre Alpha dominant et VFC stable. Système nerveux autonome régulé.";
+    }
+  }
+
+  const canvas = document.getElementById("eegCanvas");
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue("--accent");
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  eegHistory.forEach((v, i) => {
+    const x = (i / (eegHistory.length - 1)) * canvas.width;
+    const y = Math.max(8, Math.min(102, v * 1.6));
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+function toggleSim() {
+  const btn = document.getElementById("btnSim");
+  if (simTimer) {
+    clearInterval(simTimer);
+    simTimer = null;
+    btn.classList.remove("active");
+    btn.textContent = "Mode Simulation";
+    return;
+  }
+  btn.classList.add("active");
+  btn.textContent = "Stop Simulation";
+  let t = 0;
+  simTimer = setInterval(() => {
+    t += 0.25;
+    const wave = 32 + Math.sin(t * 1.7) * 14 + Math.cos(t * 3.1) * 6;
+    const beta = 28 + Math.sin(t * 0.2) * 22;
+    const alpha = Math.max(15, 62 - beta * 0.6);
+    const theta = Math.max(10, 100 - beta - alpha);
+    const bpm = Math.round(66 + beta * 0.35);
+    const hrv = Math.round(74 - beta * 0.55);
+    const alertLvl = beta > 55 ? 2 : (beta > 42 ? 1 : 0);
+    updateLiveUI(wave, beta, alpha, theta, bpm, hrv, 36.5, alertLvl);
+  }, 250);
+}
+
+async function connectBLE() {
+  if (!navigator.bluetooth) {
+    alert("Utilise Google Chrome sur Mac ou l'application gratuite Bluefy sur iPhone pour activer le Bluetooth.");
+    return;
+  }
+  try {
+    const device = await navigator.bluetooth.requestDevice({
+      filters: [{ name: "EXO_GLITCH" }],
+      optionalServices: ["19b10000-e8f2-537e-4f6c-d104768a1214"]
+    });
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService("19b10000-e8f2-537e-4f6c-d104768a1214");
+    const char = await service.getCharacteristic("19b10001-e8f2-537e-4f6c-d104768a1214");
+    await char.startNotifications();
+    document.getElementById("btnBle").classList.add("active");
+    document.getElementById("btnBle").textContent = "Galet Connecté";
+    char.addEventListener("characteristicvaluechanged", e => {
+      const str = new TextDecoder().decode(e.target.value);
+      const p = str.split(",").map(Number);
+      if (p.length >= 8) updateLiveUI(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]);
+    });
+  } catch (err) {
+    alert("Connexion Bluetooth annulée ou galet hors de portée : " + err.message);
+  }
+}
+
+function exportCSV() {
+  let csv = "TYPE,DATE,JOUR_CYCLE_T,TESTO,OESTRADIOL,PROGESTERONE,FERRITINE_HB,TSH_PRL,NOTES_OU_SCORES\n";
+  state.labs.forEach(l => {
+    csv += `BILAN,"${l.date}","${l.day}","${l.testo}","${l.e2}","${l.prog}","${l.ferrHb}","${l.tshPrl}","${l.notes.replace(/"/g,'')}"\n`;
+  });
+  state.checkins.forEach(c => {
+    csv += `CHECKIN,"${c.date}","J${c.day21}/21","","","","","","Colere:${c.anger} Tristesse:${c.sad} Anxiete:${c.anx} Sommeil:${c.sleep} Beta:${Math.round(c.beta)}% HRV:${c.hrv}ms ${c.note.replace(/"/g,'')}"\n`;
+  });
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "EXO_GLITCH_suivi_medical.csv";
+  a.click();
+}
+
+function renderAll() {
+  renderCycle();
+  renderLabs();
+  renderDeductions();
+}
+renderAll();
+</script>
+</body>
+</html>
